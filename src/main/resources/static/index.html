@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breakup Helper AI — Recovery & No-Contact Companion</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2334d399'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-emerald-300 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-black">
+
+<!-- Top Navbar -->
+<nav class="border-b border-emerald-900/60 bg-black/95 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
+        <div class="flex items-center gap-2.5">
+            <span class="text-2xl">💚</span>
+            <h1 class="text-lg font-bold tracking-tight text-emerald-400">Breakup Helper AI</h1>
+        </div>
+        <div id="navUserSection" class="hidden flex items-center gap-4">
+            <span id="navUserName" class="text-sm font-medium text-emerald-300"></span>
+            <button onclick="logout()" class="text-xs bg-zinc-950 border border-emerald-800/70 hover:bg-emerald-950 text-emerald-300 px-3 py-1.5 rounded-lg transition">
+                Logout
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- Alert Banner -->
+<div id="alertBox" class="hidden max-w-5xl mx-auto mt-4 px-4">
+    <div id="alertContent" class="p-3 rounded-lg text-sm font-medium"></div>
+</div>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<main id="authSection" class="max-w-md mx-auto mt-12 px-4">
+    <div class="bg-zinc-950 border border-emerald-900/70 rounded-2xl p-6 shadow-2xl shadow-emerald-950/30">
+        <h2 class="text-xl font-bold text-emerald-400 mb-1">Breakup Helper AI</h2>
+        <p class="text-sm text-emerald-300/75 mb-6">Sign in or create your private healing space via Email OTP.</p>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-medium text-emerald-300/90 mb-1">Email Address</label>
+                <input type="email" id="authEmail" placeholder="you@example.com"
+                       class="w-full bg-black border border-emerald-800/80 rounded-lg px-3.5 py-2.5 text-sm text-emerald-200 placeholder-emerald-700 focus:outline-none focus:border-emerald-400">
+            </div>
+
+            <button id="btnSendOtp" onclick="sendOtp()"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold py-2.5 rounded-lg text-sm transition shadow-lg shadow-emerald-950/50">
+                Send 6-Digit OTP
+            </button>
+        </div>
+
+        <div id="otpStep" class="hidden mt-6 pt-6 border-t border-emerald-900/60 space-y-4">
+            <div>
+                <label class="block text-xs font-medium text-emerald-300/90 mb-1">Enter 6-Digit OTP</label>
+                <input type="text" id="authOtp" maxlength="6" placeholder="123456"
+                       class="w-full bg-black border border-emerald-800/80 rounded-lg px-3.5 py-2.5 text-sm text-emerald-200 placeholder-emerald-700 tracking-widest focus:outline-none focus:border-emerald-400">
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-emerald-300/90 mb-1">Your Name (Required for New Account)</label>
+                <input type="text" id="authName" placeholder="Madhan"
+                       class="w-full bg-black border border-emerald-800/80 rounded-lg px-3.5 py-2.5 text-sm text-emerald-200 placeholder-emerald-700 focus:outline-none focus:border-emerald-400">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="loginWithOtp()"
+                        class="bg-emerald-500 hover:bg-emerald-400 text-black font-bold py-2.5 rounded-lg text-sm transition">
+                    Login
+                </button>
+                <button onclick="registerWithOtp()"
+                        class="bg-zinc-900 border border-emerald-500/70 hover:bg-emerald-950 text-emerald-300 font-semibold py-2.5 rounded-lg text-sm transition">
+                    New Register
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ==================== DASHBOARD SCREEN ==================== -->
+<main id="dashboardSection" class="hidden max-w-5xl mx-auto px-4 py-8 space-y-6">
+
+    <!-- Streak Hero Card -->
+    <div class="bg-gradient-to-r from-emerald-950/60 via-zinc-950 to-black border border-emerald-800/60 rounded-2xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <p class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">No-Contact Streak</p>
+            <div class="flex items-baseline gap-3 mt-1">
+                <span id="streakDays" class="text-4xl font-extrabold text-emerald-300">0</span>
+                <span class="text-emerald-300/80 text-sm">Days Strong</span>
+            </div>
+        </div>
+        <div class="bg-black border border-emerald-800/70 px-4 py-2.5 rounded-xl">
+            <span class="text-xs text-emerald-400/80 block">Current Milestone</span>
+            <span id="milestoneBadge" class="text-sm font-semibold text-emerald-300">Day 0 - Ready to Begin</span>
+        </div>
+    </div>
+
+    <!-- Main 2-Column Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Left Column: Panic / Urge Shield & AI Coach -->
+        <div class="bg-zinc-950 border border-emerald-900/70 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-emerald-400">🛡️ Urge Shield & AI Coach</h3>
+                <span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-700/50 px-2.5 py-0.5 rounded-full">Any Language</span>
+            </div>
+            <p class="text-xs text-emerald-300/75">Type in English, Telugu, Tenglish, Hindi, or any language—AI will reply in your exact language.</p>
+
+            <textarea id="aiInput" rows="3" placeholder="Write what you are feeling right now (English / తెలుగు / Tenglish / हिंदी)..."
+                      class="w-full bg-black border border-emerald-800/80 rounded-xl p-3 text-sm text-emerald-200 placeholder-emerald-700 focus:outline-none focus:border-emerald-400"></textarea>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="btnUrgeShield" onclick="triggerAi('urge-shield')"
+                        class="bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-lg shadow-rose-950/50">
+                    🚨 Activate Urge Shield
+                </button>
+                <button id="btnDailyCoach" onclick="triggerAi('coach')"
+                        class="bg-emerald-500 hover:bg-emerald-400 text-black font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                    💬 Ask Empathy Coach
+                </button>
+            </div>
+
+            <div id="aiResponseBox" class="hidden bg-black border border-emerald-800/70 rounded-xl p-4 mt-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="aiModeLabel" class="text-xs font-semibold text-emerald-400 uppercase">AI Coach Response</span>
+                </div>
+                <div id="aiResponseText" class="text-sm text-emerald-200 whitespace-pre-line leading-relaxed"></div>
+            </div>
+        </div>
+
+        <!-- Right Column: Daily Check-In Log (Locks for the day once saved) -->
+        <div class="bg-zinc-950 border border-emerald-900/70 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-emerald-400">📓 Daily Healing Check-In</h3>
+                <span id="checkInStatusBadge" class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-700/50 px-2.5 py-0.5 rounded-full">1x Per Day</span>
+            </div>
+            <p class="text-xs text-emerald-300/75">Track your mood and lock in today's No-Contact progress. Unlocks again tomorrow.</p>
+
+            <div>
+                <label class="block text-xs font-medium text-emerald-300/90 mb-1">Today's Mood (1 = Very Low, 5 = Strong)</label>
+                <select id="logMood" class="w-full bg-black border border-emerald-800/80 rounded-xl px-3.5 py-2.5 text-sm text-emerald-200 focus:outline-none focus:border-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <option value="5">5 - Feeling Strong & Clear</option>
+                    <option value="4">4 - Good / Focused</option>
+                    <option value="3" selected>3 - Neutral / Managing</option>
+                    <option value="2">2 - Heavy / Missing Them</option>
+                    <option value="1">1 - Very Tough Day</option>
+                </select>
+            </div>
+
+            <div class="flex items-center justify-between bg-black border border-emerald-900/70 p-3 rounded-xl">
+                <span class="text-sm text-emerald-300">Maintained No-Contact Today?</span>
+                <input type="checkbox" id="logNoContact" checked class="w-5 h-5 accent-emerald-400 rounded cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-emerald-300/90 mb-1">Private Journal Note</label>
+                <textarea id="logNote" rows="2" placeholder="One thought or win from today..."
+                          class="w-full bg-black border border-emerald-800/80 rounded-xl p-3 text-sm text-emerald-200 placeholder-emerald-700 focus:outline-none focus:border-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed"></textarea>
+            </div>
+
+            <button id="btnSaveLog" onclick="saveDailyLog()"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold py-2.5 rounded-xl text-sm transition disabled:opacity-60 disabled:cursor-not-allowed">
+                Save Today's Log
+            </button>
+        </div>
+    </div>
+
+    <!-- Full-Width Story Listener & Clarity AI Section -->
+    <div class="bg-zinc-950 border border-emerald-900/70 rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h3 class="text-lg font-semibold text-emerald-400">📖 Share Your Story & Get Clarity</h3>
+                <p class="text-xs text-emerald-300/75">Tell the full story in any language—what happened, why it ended, and what to do after this.</p>
+            </div>
+            <span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-700/50 px-3 py-1 rounded-full self-start">Multi-Language Deep Reflection</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2">
+                <label class="block text-xs font-medium text-emerald-300/90 mb-1">What happened? (Share your story freely)</label>
+                <textarea id="storyText" rows="5" placeholder="Type in your language"
+                          class="w-full bg-black border border-emerald-800/80 rounded-xl p-3.5 text-sm text-emerald-200 placeholder-emerald-700 focus:outline-none focus:border-emerald-400"></textarea>
+            </div>
+
+            <div class="flex flex-col justify-between space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-emerald-300/90 mb-1">Your Biggest Question ("Why / What next?")</label>
+                    <textarea id="storyQuestion" rows="3" placeholder="e.g., why it happend, what to do now?"
+                              class="w-full bg-black border border-emerald-800/80 rounded-xl p-3 text-sm text-emerald-200 placeholder-emerald-700 focus:outline-none focus:border-emerald-400"></textarea>
+                </div>
+
+                <button id="btnStoryCoach" onclick="analyzeStory()"
+                        class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold py-3 px-4 rounded-xl text-sm transition shadow-lg shadow-emerald-950/50">
+                    ✨ Reflect & Get Next Steps
+                </button>
+            </div>
+        </div>
+
+        <div id="storyResponseBox" class="hidden bg-black border border-emerald-700/70 rounded-xl p-5 mt-4">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-emerald-900/60">
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">🌿 Clarity & Healing Roadmap</span>
+            </div>
+            <div id="storyResponseText" class="text-sm text-emerald-200 whitespace-pre-line leading-relaxed"></div>
+        </div>
+    </div>
+
+    <!-- Bottom History Table -->
+    <div class="bg-zinc-950 border border-emerald-900/70 rounded-2xl p-6">
+        <h3 class="text-lg font-semibold text-emerald-400 mb-4">📅 Your Healing Journey History</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                <tr class="border-b border-emerald-900/70 text-xs text-emerald-400 uppercase">
+                    <th class="py-2.5 px-3">Date</th>
+                    <th class="py-2.5 px-3">Mood</th>
+                    <th class="py-2.5 px-3">No-Contact</th>
+                    <th class="py-2.5 px-3">Journal Note</th>
+                </tr>
+                </thead>
+                <tbody id="logsTableBody" class="divide-y divide-emerald-950 text-sm text-emerald-300">
+                <tr><td colspan="4" class="py-4 text-center text-emerald-600">No logs recorded yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    const API_BASE = "";
+
+    window.onload = () => {
+        const token = localStorage.getItem("token");
+        const userId = localStorage.getItem("userId");
+        if (token && userId) {
+            showDashboard();
+        }
+    };
+
+    function showAlert(msg, isError = false) {
+        const box = document.getElementById("alertBox");
+        const content = document.getElementById("alertContent");
+        box.classList.remove("hidden");
+        content.textContent = msg;
+        content.className = isError
+            ? "p-3 rounded-lg text-sm font-medium bg-rose-950/90 border border-rose-700 text-rose-200"
+            : "p-3 rounded-lg text-sm font-medium bg-emerald-950 border border-emerald-600 text-emerald-200";
+        setTimeout(() => box.classList.add("hidden"), 5000);
+    }
+
+    function getTodayLocalDate() {
+        const now = new Date();
+        const offsetMs = now.getTimezoneOffset() * 60000;
+        return new Date(now.getTime() - offsetMs).toISOString().split("T")[0];
+    }
+
+    function setCheckInLockState(isLocked, todayLog = null) {
+        const moodEl = document.getElementById("logMood");
+        const noContactEl = document.getElementById("logNoContact");
+        const noteEl = document.getElementById("logNote");
+        const btnEl = document.getElementById("btnSaveLog");
+        const badgeEl = document.getElementById("checkInStatusBadge");
+
+        moodEl.disabled = isLocked;
+        noContactEl.disabled = isLocked;
+        noteEl.disabled = isLocked;
+        btnEl.disabled = isLocked;
+
+        if (isLocked) {
+            if (todayLog) {
+                moodEl.value = todayLog.moodScore;
+                noContactEl.checked = todayLog.noContactMaintained;
+                noteEl.value = todayLog.journalNote || "";
+            }
+            badgeEl.textContent = "Locked Today";
+            btnEl.textContent = "🔒 Checked In Today (Unlocks Tomorrow)";
+            btnEl.className = "w-full bg-zinc-900 border border-emerald-800/70 text-emerald-400 font-semibold py-2.5 rounded-xl text-sm cursor-not-allowed";
+        } else {
+            badgeEl.textContent = "Available Today";
+            btnEl.textContent = "Save Today's Log";
+            btnEl.className = "w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold py-2.5 rounded-xl text-sm transition";
+        }
+    }
+
+    async function sendOtp() {
+        const email = document.getElementById("authEmail").value.trim();
+        if (!email) return showAlert("Please enter your email.", true);
+
+        const btn = document.getElementById("btnSendOtp");
+        btn.disabled = true;
+        btn.textContent = "Sending OTP...";
+
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/send-otp`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Failed to send OTP");
+
+            document.getElementById("otpStep").classList.remove("hidden");
+            showAlert(data.message);
+        } catch (err) {
+            showAlert(err.message, true);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Resend OTP";
+        }
+    }
+
+    async function loginWithOtp() {
+        const email = document.getElementById("authEmail").value.trim();
+        const otp = document.getElementById("authOtp").value.trim();
+        if (!otp) return showAlert("Enter the 6-digit OTP.", true);
+
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/login`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, otp })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Login failed");
+
+            saveSession(data);
+            showDashboard();
+        } catch (err) {
+            showAlert(err.message, true);
+        }
+    }
+
+    async function registerWithOtp() {
+        const email = document.getElementById("authEmail").value.trim();
+        const otp = document.getElementById("authOtp").value.trim();
+        const name = document.getElementById("authName").value.trim();
+        if (!otp) return showAlert("Enter the 6-digit OTP.", true);
+
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/register`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, otp, name })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Registration failed");
+
+            saveSession(data);
+            showDashboard();
+        } catch (err) {
+            showAlert(err.message, true);
+        }
+    }
+
+    function saveSession(data) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("userId", data.userId);
+        localStorage.setItem("userName", data.name);
+    }
+
+    async function logout() {
+        const token = localStorage.getItem("token");
+        await fetch(`${API_BASE}/api/auth/logout`, {
+            method: "POST",
+            headers: { "Authorization": token || "" }
+        });
+        localStorage.clear();
+        document.getElementById("dashboardSection").classList.add("hidden");
+        document.getElementById("navUserSection").classList.add("hidden");
+        document.getElementById("authSection").classList.remove("hidden");
+        showAlert("Logged out safely.");
+    }
+
+    function showDashboard() {
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("dashboardSection").classList.remove("hidden");
+        document.getElementById("navUserSection").classList.remove("hidden");
+        document.getElementById("navUserName").textContent = `Hi, ${localStorage.getItem("userName")}`;
+        loadStreak();
+        loadLogs();
+    }
+
+    async function loadStreak() {
+        const userId = localStorage.getItem("userId");
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${API_BASE}/api/logs/user/${userId}/streak`, {
+            headers: { "Authorization": token }
+        });
+        if (res.status === 401) return logout();
+        const data = await res.json();
+        document.getElementById("streakDays").textContent = data.noContactDays ?? 0;
+        document.getElementById("milestoneBadge").textContent = data.milestoneBadge ?? "Day 0";
+    }
+
+    async function loadLogs() {
+        const userId = localStorage.getItem("userId");
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${API_BASE}/api/logs/user/${userId}`, {
+            headers: { "Authorization": token }
+        });
+        if (!res.ok) return;
+        const logs = await res.json();
+        const tbody = document.getElementById("logsTableBody");
+
+        const todayStr = getTodayLocalDate();
+        const todayLog = logs.find(log => log.logDate === todayStr);
+        setCheckInLockState(Boolean(todayLog), todayLog);
+
+        if (!logs.length) {
+            tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-emerald-600">No logs recorded yet.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td class="py-3 px-3 font-medium text-emerald-200">${log.logDate}</td>
+                    <td class="py-3 px-3">${log.moodScore} / 5</td>
+                    <td class="py-3 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-xs ${log.noContactMaintained ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/50' : 'bg-rose-950 text-rose-300 border border-rose-700/50'}">
+                            ${log.noContactMaintained ? 'Yes ✓' : 'Reset'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-emerald-300/80">${log.journalNote || '-'}</td>
+                </tr>
+            `).join("");
+    }
+
+    async function saveDailyLog() {
+        const userId = localStorage.getItem("userId");
+        const token = localStorage.getItem("token");
+        const moodScore = parseInt(document.getElementById("logMood").value);
+        const noContactMaintained = document.getElementById("logNoContact").checked;
+        const journalNote = document.getElementById("logNote").value.trim();
+
+        try {
+            const res = await fetch(`${API_BASE}/api/logs/user/${userId}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": token
+                },
+                body: JSON.stringify({ moodScore, noContactMaintained, journalNote })
+            });
+            const data = await res.json();
+            if (res.status === 401) {
+                showAlert(data.error || "Session expired. Please login again.", true);
+                return logout();
+            }
+            if (!res.ok) throw new Error(data.error || "Could not save log");
+
+            showAlert("Today's check-in locked in! Come back tomorrow.");
+            loadStreak();
+            loadLogs();
+        } catch (err) {
+            showAlert(err.message, true);
+        }
+    }
+
+    async function triggerAi(endpoint) {
+        const userId = localStorage.getItem("userId");
+        const token = localStorage.getItem("token");
+        const text = document.getElementById("aiInput").value.trim() || "Feeling overwhelmed and missing them right now.";
+        const moodScore = parseInt(document.getElementById("logMood").value) || 3;
+
+        const btn = endpoint === "urge-shield" ? document.getElementById("btnUrgeShield") : document.getElementById("btnDailyCoach");
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Thinking...";
+
+        const bodyPayload = endpoint === "urge-shield"
+            ? { urgeReason: text }
+            : { moodScore, message: text };
+
+        try {
+            const res = await fetch(`${API_BASE}/api/ai/user/${userId}/${endpoint}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": token
+                },
+                body: JSON.stringify(bodyPayload)
+            });
+            const data = await res.json();
+            if (res.status === 401) return logout();
+            if (!res.ok) throw new Error(data.error || "AI Coach error");
+
+            document.getElementById("aiResponseBox").classList.remove("hidden");
+            document.getElementById("aiModeLabel").textContent = endpoint === "urge-shield" ? "🛡️ Urge Shield Guidance" : "💬 Empathy Coach Guidance";
+            document.getElementById("aiResponseText").textContent = data.coachResponse;
+        } catch (err) {
+            showAlert(err.message, true);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = originalText;
+        }
+    }
+
+    async function analyzeStory() {
+        const userId = localStorage.getItem("userId");
+        const token = localStorage.getItem("token");
+        const story = document.getElementById("storyText").value.trim();
+        const question = document.getElementById("storyQuestion").value.trim() || "Why did this happen and what should I do next?";
+
+        if (!story) return showAlert("Please share a bit of your story first.", true);
+
+        const btn = document.getElementById("btnStoryCoach");
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Listening & Reflecting...";
+
+        try {
+            const res = await fetch(`${API_BASE}/api/ai/user/${userId}/story-coach`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": token
+                },
+                body: JSON.stringify({ story, question })
+            });
+            const data = await res.json();
+            if (res.status === 401) return logout();
+            if (!res.ok) throw new Error(data.error || "Could not analyze story");
+
+            document.getElementById("storyResponseBox").classList.remove("hidden");
+            document.getElementById("storyResponseText").textContent = data.coachResponse;
+        } catch (err) {
+            showAlert(err.message, true);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = originalText;
+        }
+    }
+</script>
+</body>
+</html>
