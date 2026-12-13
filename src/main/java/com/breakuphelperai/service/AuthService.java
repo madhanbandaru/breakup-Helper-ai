@@ -4,8 +4,6 @@ import com.breakuphelperai.entity.AppUser;
 import com.breakuphelperai.repository.AppUserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
@@ -27,8 +25,8 @@ public class AuthService {
     @Autowired
     private AppUserRepository userRepository;
 
-    @Autowired(required = false)
-    private JavaMailSender mailSender;
+    @Autowired
+    private EmailService emailService;
 
     @Value("${app.auth.secret:BreakupHelperAI_DefaultSecretKey_2026}")
     private String authSecret;
@@ -46,7 +44,7 @@ public class AuthService {
     private final Map<String, OtpEntry> otpStore = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
 
-    // 1. Send 6-Digit OTP to Email
+    // 1. Send 6-Digit OTP to Email via Webhook
     public Map<String, Object> sendOtp(String email) {
         if (email == null || !email.contains("@")) {
             throw new RuntimeException("Valid email address is required");
@@ -58,22 +56,10 @@ public class AuthService {
 
         System.out.println("=== OTP for " + normalizedEmail + " : " + otp + " (Valid 5 mins) ===");
 
-        boolean emailSent = false;
-        if (mailSender != null) {
-            try {
-                SimpleMailMessage message = new SimpleMailMessage();
-                message.setTo(normalizedEmail);
-                message.setSubject("Your Breakup Helper AI OTP");
-                message.setText("Your 6-digit verification code is: " + otp + "\n\nThis code expires in 5 minutes.");
-                mailSender.send(message);
-                emailSent = true;
-            } catch (Exception e) {
-                System.out.println("SMTP send failed: " + e.getMessage());
-            }
-        }
+        emailService.sendOtpEmail(normalizedEmail, otp);
 
         Map<String, Object> response = new HashMap<>();
-        response.put("message", emailSent ? "OTP sent to your email" : "OTP generated (check console)");
+        response.put("message", "OTP sent to your email");
         response.put("email", normalizedEmail);
         response.put("isExistingUser", userRepository.existsByEmail(normalizedEmail));
         return response;
